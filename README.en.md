@@ -31,6 +31,17 @@ License plate lookup requires a parking service that links vehicles to spaces. V
 | [src/brtmap/map/empty-parking.js](src/brtmap/map/empty-parking.js) | Inspect how the map refreshes recommendations and checks the target space. |
 | [src/views/find-car/Index.vue](src/views/find-car/Index.vue) | Follow result selection, duration display and `navigateToCar`. |
 
+## Integration requirements
+
+To use your own venue, sign in to the [BRT Open Platform](https://open.brtmap.com). Under **建筑与地图 → 建筑管理** (Building Management), find the venue’s `buildingID` and its matching `token`.
+
+| Developer guide | Integration |
+| --- | --- |
+| [BRTMap · Indoor maps](https://help.brtmap.com/docs/js/brtmap/BRTMAP.html) | Load the map SDK script and stylesheet, give the map container a width and height, then initialize `brtmap.Map`. |
+| [BRTLoc · Indoor positioning](https://help.brtmap.com/docs/js/brtloc/BRTLOC.html) | For live mobile positioning, create `brtloc.Location` and listen for `location` and `compass` events to update position and heading. The guide covers H5 integration with WeChat Mini Programs, Alipay Mini Programs and native apps. |
+
+Space recommendations require occupancy updates from the parking system. Plate lookup also needs records linking vehicles to spaces. The garage map should support separate driving and walking routes.
+
 ## Run locally
 
 Use Node.js 22 and npm.
@@ -48,6 +59,16 @@ Run `npm run build` in the app directory to generate `dist/` and `npm run previe
 | --- | --- |
 | [Shopping mall navigation](https://github.com/Nanyou9/mall-indoor-map) | Browse stores by area, category or initial and navigate to a branch |
 | [Touchscreen kiosks](https://github.com/Nanyou9/indoor-map-kiosk) | Plan a route on a kiosk and continue on a phone |
+
+## Business enquiries
+
+Contact BRT for indoor mapping, positioning hardware or help integrating your venue.
+
+- **Service hotline**　4000-999-023 (Monday to Friday, 09:00–18:00, China Standard Time)
+- **Business email**　[jackray@brtbeacon.com](mailto:jackray@brtbeacon.com)
+- **WeCom**　Scan the code below or visit the [BRT contact page](https://brtbeacon.cn/next/business).
+
+<a href="https://brtbeacon.cn/next/business"><img src="docs/readme/wecom.png" width="168" alt="BRT customer service on WeCom"></a>
 
 ## Partners
 

@@ -31,6 +31,17 @@
 | [src/brtmap/map/empty-parking.js](src/brtmap/map/empty-parking.js) | 查看地图如何刷新推荐结果并检查目标车位状态。 |
 | [src/views/find-car/Index.vue](src/views/find-car/Index.vue) | 跟踪结果选择、停车时长显示及 `navigateToCar`。 |
 
+## 所需支持
+
+接入自己的场馆时，登录[智石开放平台](https://open.brtmap.com)，在「建筑与地图 → 建筑管理」获取目标建筑的 `buildingID` 和对应的有效 `token`。
+
+| 开发文档 | 接入说明 |
+| --- | --- |
+| [BRTMap · 室内地图](https://help.brtmap.com/docs/js/brtmap/BRTMAP.html) | 加载地图 SDK 的脚本和样式，准备有明确宽高的地图容器，再用 `brtmap.Map` 初始化地图。 |
+| [BRTLoc · 室内定位](https://help.brtmap.com/docs/js/brtloc/BRTLOC.html) | 手机端使用实时定位时，创建 `brtloc.Location`，监听 `location` 获取位置、`compass` 获取朝向。微信小程序、支付宝小程序和原生 App 的 H5 接入方式见文档。 |
+
+空车位推荐需要停车系统提供车位状态。车牌寻车还需要车辆与车位的关联记录。停车场地图应分别支持车行和步行路线。
+
 ## 本地运行
 
 使用 Node.js 22 和 npm。
@@ -48,6 +59,16 @@ npm run dev
 | --- | --- |
 | [商场导航与品牌导购](https://github.com/Nanyou9/mall-indoor-map) | 按品牌、区域或首字母找店，再导航到门店 |
 | [触摸导引屏](https://github.com/Nanyou9/indoor-map-kiosk) | 在导引屏上规划路线，扫码后在手机上继续导航 |
+
+## 商务联系方式
+
+如需室内地图制作、定位设备选型或项目接入支持，请联系智石科技。
+
+- **客服热线**　4000-999-023（周一至周五 9:00–18:00，北京时间）
+- **商务邮箱**　[jackray@brtbeacon.com](mailto:jackray@brtbeacon.com)
+- **企业微信**　扫描下方二维码，或访问[智石科技商务咨询页面](https://brtbeacon.cn/next/business)。
+
+<a href="https://brtbeacon.cn/next/business"><img src="docs/readme/wecom.png" width="168" alt="智石科技企业微信客服"></a>
 
 ## 合作品牌
 
