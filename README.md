@@ -1,12 +1,18 @@
 [![智石科技 · 西安奥体中心室内外导航](docs/readme/cover.webp)](https://brtbeacon.cn/)
 
-# BRT · 停车场导航与反向寻车
+# 停车场导航、空车位引导与反向寻车 · BRT
 
 简体中文 · [English](README.en.md)　/　返回主仓库 · [室内地图与导航](https://github.com/Nanyou9/indoor-map/blob/main/README.md)　·　[智石科技官网](https://brtbeacon.cn/)
 
-[重庆智石网络科技有限公司](https://brtbeacon.cn/next/about)专注于数字空间技术，将室内地图与物联网定位结合起来。商场、医院和展馆可以在同一张地图上为访客提供找店、导诊和路线指引，也可以用它管理场内人员和资产。
+**进车库找空位，离场时找车。** 这个 Vue 3 手机端示例把地下停车场导航和反向寻车放在一张室内地图上。车主可以按当前位置查找附近空车位，也可以先选电梯等设施，再查看推荐车位。
 
-[智石停车场寻车系统](https://brtbeacon.cn/next/findcar)把找车位和找车放在同一张停车场地图上。入场时，车主可以找附近的空位，或优先选择电梯等设施周边的车位。离场时，可以按车牌查询停车位置，再规划步行路线。
+[重庆智石网络科技有限公司](https://brtbeacon.cn/next/about)提供室内地图、定位与导航服务。相关产品见[智石停车场寻车系统](https://brtbeacon.cn/next/findcar)。
+
+## 停车场导航如何从找车位切换到找车？
+
+**停车时**，根据室内定位和选定设施推荐空车位，按车行路线前往。**返程时**，在[反向寻车页面](src/views/find-car/Index.vue)输入车牌号查询停车记录，或直接输入车位号。选中停车位置后，应用切换到步行路线。
+
+车牌寻车需要停车系统提供车辆与车位的对应关系。只记得车位号时，可以直接查车位。
 
 ## 线上体验
 
@@ -40,7 +46,7 @@ npm run dev
 
 | 选择示例 | 适合解决的问题 |
 | --- | --- |
-| [商场地图与店铺导购](https://github.com/Nanyou9/mall-indoor-map/blob/main/README.md) | 按品牌、区域或首字母找店，再导航到门店 |
+| [商场导航与品牌导购](https://github.com/Nanyou9/mall-indoor-map/blob/main/README.md) | 按品牌、区域或首字母找店，再导航到门店 |
 | [触摸导引屏](https://github.com/Nanyou9/indoor-map-kiosk/blob/main/README.md) | 在导引屏上规划路线，扫码后在手机上继续导航 |
 
 ## 合作品牌

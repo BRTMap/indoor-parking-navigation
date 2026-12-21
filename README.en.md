@@ -1,12 +1,18 @@
 [![BRT indoor and outdoor wayfinding at Xi’an Olympic Sports Center](docs/readme/cover.webp)](https://brtbeacon.cn/)
 
-# BRT · Parking guidance and car finder
+# Indoor parking navigation, space guidance and car finder · BRT
 
 [简体中文](README.md) · English　/　Main repository · [Indoor maps and navigation](https://github.com/Nanyou9/indoor-map/blob/main/README.en.md)　·　[Official website](https://brtbeacon.cn/)
 
-[智石科技 (BRT)](https://brtbeacon.cn/next/about) develops indoor mapping and positioning technology in Chongqing, China. Its maps help visitors find their way around malls, hospitals and exhibition halls. Venue operators can use the same maps to locate staff and equipment.
+**Find an empty space on arrival and walk back to your car later.** This Vue 3 mobile web app combines indoor parking navigation with a parked car finder. Drivers can look for spaces near their current position or choose a landmark such as a lift.
 
-[BRT parking guidance](https://brtbeacon.cn/next/findcar) helps drivers find a space on arrival and return to their car later. The demo shows nearby spaces and spaces close to facilities such as lifts. On the way back, drivers can look up the parking location by plate number and plan a walking route.
+[智石科技 (BRT)](https://brtbeacon.cn/next/about) develops indoor mapping, positioning and navigation tools. Explore [BRT parking guidance](https://brtbeacon.cn/next/findcar).
+
+## How does the car finder switch from driving to walking?
+
+On arrival, the parking guide uses indoor positioning and the chosen facility to recommend a space and plan a driving route. On return, open the [car finder](src/views/find-car/Index.vue), search by license plate or space number and select the destination to plan a walking route.
+
+License plate lookup requires a parking service that links vehicles to spaces. Visitors who remember their space number can search for it directly.
 
 ## Live demo
 
@@ -40,7 +46,7 @@ Run `npm run build` in the app directory to generate `dist/` and `npm run previe
 
 | Example | What you can learn |
 | --- | --- |
-| [Shopping mall directory](https://github.com/Nanyou9/mall-indoor-map/blob/main/README.en.md) | Browse stores by area, category or initial and navigate to a branch |
+| [Shopping mall navigation](https://github.com/Nanyou9/mall-indoor-map/blob/main/README.en.md) | Browse stores by area, category or initial and navigate to a branch |
 | [Touchscreen kiosks](https://github.com/Nanyou9/indoor-map-kiosk/blob/main/README.en.md) | Plan a route on a kiosk and continue on a phone |
 
 ## Partners
