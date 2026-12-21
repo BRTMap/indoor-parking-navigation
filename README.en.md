@@ -2,6 +2,8 @@
 
 [简体中文](README.md) · English　/　Main repository · [Indoor maps and navigation](https://github.com/Nanyou9/indoor-map/blob/main/README.en.md)
 
+**Live demo**　[Parking navigation and car finder](https://brtmap.com/workspace/users/jianhaoyu-ai/indoor-parking-navigation/index.html)
+
 On arrival, a driver wants a space near a lift. On departure, they need to find their car. This BRT Vue 3 app turns both parking recommendations and parked vehicle records into map destinations.
 
 ## How it works

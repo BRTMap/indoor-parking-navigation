@@ -2,6 +2,8 @@
 
 简体中文 · [English](README.en.md)　/　返回主仓库 · [室内地图与导航](https://github.com/Nanyou9/indoor-map/blob/main/README.md)
 
+**线上体验**　[停车场导航与反向寻车](https://brtmap.com/workspace/users/jianhaoyu-ai/indoor-parking-navigation/index.html)
+
 用户入场时想找靠近电梯的空位，离场时想找到自己的车。这个 BRT Vue 3 示例分别展示怎样把空车位推荐结果和车辆停放记录转换成地图目的地。
 
 ## 操作流程与源码入口
