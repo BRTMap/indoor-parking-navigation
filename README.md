@@ -2,7 +2,7 @@
 
 # 停车场导航、空车位引导与反向寻车 · BRT
 
-简体中文 · [English](README.en.md)　/　返回主仓库 · [室内地图与导航](https://github.com/Nanyou9/indoor-map)　·　[智石科技官网](https://brtbeacon.cn/)
+简体中文 · [English](README.en.md)　/　返回主仓库 · [室内地图与导航](https://github.com/BRTBeacon/indoor-map)　·　[智石科技官网](https://brtbeacon.cn/)
 
 **进车库找空位，离场时找车。** 这个 Vue 3 手机端示例把地下停车场导航和反向寻车放在一张室内地图上。车主可以按当前位置查找附近空车位，也可以先选电梯等设施，再查看推荐车位。
 
@@ -57,8 +57,8 @@ npm run dev
 
 | 选择示例 | 适合解决的问题 |
 | --- | --- |
-| [商场导航与品牌导购](https://github.com/Nanyou9/mall-indoor-map) | 按品牌、区域或首字母找店，再导航到门店 |
-| [触摸导引屏](https://github.com/Nanyou9/indoor-map-kiosk) | 在导引屏上规划路线，扫码后在手机上继续导航 |
+| [商场导航与品牌导购](https://github.com/BRTBeacon/mall-indoor-map) | 按品牌、区域或首字母找店，再导航到门店 |
+| [触摸导引屏](https://github.com/BRTBeacon/indoor-map-kiosk) | 在导引屏上规划路线，扫码后在手机上继续导航 |
 
 ## 商务联系方式
 

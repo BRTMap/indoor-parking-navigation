@@ -2,7 +2,7 @@
 
 # Indoor parking navigation, space guidance and car finder · BRT
 
-[简体中文](README.md) · English　/　Main repository · [Indoor maps and navigation](https://github.com/Nanyou9/indoor-map)　·　[Official website](https://brtbeacon.cn/)
+[简体中文](README.md) · English　/　Main repository · [Indoor maps and navigation](https://github.com/BRTBeacon/indoor-map)　·　[Official website](https://brtbeacon.cn/)
 
 **Find an empty space on arrival and walk back to your car later.** This Vue 3 mobile web app combines indoor parking navigation with a parked car finder. Drivers can look for spaces near their current position or choose a landmark such as a lift.
 
@@ -57,8 +57,8 @@ Run `npm run build` in the app directory to generate `dist/` and `npm run previe
 
 | Example | What you can learn |
 | --- | --- |
-| [Shopping mall navigation](https://github.com/Nanyou9/mall-indoor-map) | Browse stores by area, category or initial and navigate to a branch |
-| [Touchscreen kiosks](https://github.com/Nanyou9/indoor-map-kiosk) | Plan a route on a kiosk and continue on a phone |
+| [Shopping mall navigation](https://github.com/BRTBeacon/mall-indoor-map) | Browse stores by area, category or initial and navigate to a branch |
+| [Touchscreen kiosks](https://github.com/BRTBeacon/indoor-map-kiosk) | Plan a route on a kiosk and continue on a phone |
 
 ## Business enquiries
 
