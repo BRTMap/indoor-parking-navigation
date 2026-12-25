@@ -1,6 +1,4 @@
-[![智石科技 · 西安奥体中心室内外导航](docs/readme/cover.webp)](https://brtbeacon.cn/)
-
-# 停车场导航、空车位引导与反向寻车 · BRT
+# 停车场导航、空车位引导与反向寻车.智石科技
 
 简体中文 · [English](README.en.md)　/　返回主仓库 · [室内地图与导航](https://github.com/BRTBeacon/indoor-map)　·　[智石科技官网](https://brtbeacon.cn/)
 
