@@ -76,6 +76,13 @@ export const useAppStore = defineStore('app', () => {
 			console.log('未查到相关产品!')
 			return;
 		}
+		const { building } = project.value;
+		if (building && product.value.buildingId !== building.id) {
+		  // 保留产品权限与功能设置，隔离原场馆的地图和位置数据。
+		  product.value = { ...product.value, buildingId: building.id, buildingName: building.name,
+		    buildingToken: building.token, detachedBuilding: true };
+		  project.value = { ...project.value, functions: project.value.functions?.filter(item => item.code !== 'find-car') };
+		}
 		// 状态  到期时间  项目ID
 		const { state: productState, expireTime } = product.value;
 		// 产品已关闭
@@ -91,6 +98,10 @@ export const useAppStore = defineStore('app', () => {
 		//
 		// 系统设置 ***************************************************************
 		system.value = (await getSystemConfig(productId.value))?.result;
+		if (product.value.detachedBuilding && system.value) {
+		  system.value = { ...system.value, systemName: building.name, systemNameEn: building.nameEn,
+		    systemLogo: '', weatherLng: null, weatherLat: null };
+		}
 		// Resolve the environment and current c-client product before SDK initialization.
 		locateNavigate.value = await getLocateNavigateConfig(productId.value);
 	};

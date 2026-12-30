@@ -40,17 +40,15 @@
     />
 
     <FooterModule
-      :navigation-enabled="hasNavigationMode(appStore.locateNavigate, routeMode)"
       :end-poi="endPoi"
       :footer-visible="footerVisible"
       :planning="planning"
-      :route-mode="routeMode"
       :route-option-key="routeOptionKey"
       :route-options="routeOptions"
       :route-status="routeStatus"
       :start-poi="startPoi"
       :t="t"
-      @navi="toNavi"
+      @simulate="startSimulation"
       @route-option="setRouteOption"
       @height-change="syncFooterHeight"
     />
@@ -120,7 +118,6 @@ const routeOptionKey = ref("shortest");
 const routeOptionInfos = ref([]);
 const routeData = ref(null);
 const returnState = ref(null);
-let trackedParkingPoiId = null;
 const pageIndex = ref(0);
 const pageTotal = ref(0);
 const total = ref(0);
@@ -128,7 +125,7 @@ const loading = ref(false);
 const message = ref("");
 
 const pageSize = 20;
-const historyKey = `map-route-planning-historys:${appStore.projectId}`;
+const historyKey = `map-route-planning-historys:${appStore.projectId}:${appStore.project?.building?.id}`;
 let searchTimer = null;
 let requestId = 0;
 let messageTimer = null;
@@ -690,7 +687,6 @@ const closeMapSelect = (restorePrevious = true) => {
 
 const show = async (options = {}) => {
   const shouldFit = options.fitInitialRoute !== false;
-  trackedParkingPoiId = options.trackParking ? options.endPoi?.POI_ID : null;
   beginRouteView();
   if (options.returnState && !visible.value)
     returnState.value = options.returnState;
@@ -787,19 +783,10 @@ const onBack = () => {
   close();
 };
 
-const toNavi = (type) => {
-  if (type !== 'simulate' && !hasNavigationMode(appStore.locateNavigate, routeMode.value)) return;
-  if (type !== "simulate" && !getLocatePoi()) {
-    showMessage(
-      t({
-        zh: "未检测到定位，无法导航",
-        en: "Location not detected. Navigation unavailable",
-      }),
-    );
-    return;
-  }
+const startSimulation = () => {
+  if (planning.value || routeStatus.value !== 2 || !hasRouteResult(routeData.value)) return;
   const options = {
-    type,
+    type: "simulate",
     mode: routeMode.value,
     startPoi: startPoi.value,
     endPoi: endPoi.value,
@@ -807,13 +794,9 @@ const toNavi = (type) => {
     endPoint,
     indoorRouteParams: { roadType: routeMode.value },
     indoorRoutes: routeData.value,
-    trackParking: Boolean(trackedParkingPoiId && trackedParkingPoiId === endPoi.value?.POI_ID),
     distance: routeDistanceValue.value,
   };
   emit("to-navi", options);
-  window.dispatchEvent(
-    new CustomEvent("map-navi.prepare", { detail: { type } }),
-  );
   components.show("map-navi", options);
   hide({ preserveRoute: true });
 };

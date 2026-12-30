@@ -96,7 +96,7 @@ const routeParams = ref({});
 const historyRecords = ref([]);
 
 const pageSize = 20;
-const historyKey = `map-search-historys:${appStore.projectId}`;
+const historyKey = `map-search-historys:${appStore.projectId}:${appStore.project.building.id}`;
 const locale = computed(() => i18n.global.locale);
 const isHotSearch = computed(() => routeParams.value.categoryId != null && routeParams.value.uniqueKey != null);
 const hasKeyword = computed(() => Boolean(searchValue.value) || isHotSearch.value);

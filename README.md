@@ -1,44 +1,44 @@
-# 停车场导航、空车位引导与反向寻车.智石科技
+# 停车场反向寻车与室内导航 · BRTMap
 
-简体中文 · [English](README.en.md)　/　返回主仓库 · [室内地图与导航](https://github.com/BRTBeacon/indoor-map)　·　[智石科技官网](https://brtbeacon.cn/)
+[English](README.en.md) · [全部在线体验](https://github.com/BRTMap/indoor-map-examples#demos) · [接入说明](#setup) · [联系方式](#联系方式)
 
-**进车库找空位，离场时找车。** 这个 Vue 3 手机端示例把地下停车场导航和反向寻车放在一张室内地图上。车主可以按当前位置查找附近空车位，也可以先选电梯等设施，再查看推荐车位。
+这个 Vue 3 移动端示例支持按车牌号或车位号寻车，并在室内地图上将选中的车位设为终点。
 
-[重庆智石网络科技有限公司](https://brtbeacon.cn/next/about)提供室内地图、定位与导航服务。相关产品见[智石停车场寻车系统](https://brtbeacon.cn/next/findcar)。
+[智石科技](https://brtbeacon.cn/next/about)提供室内地图、定位与导航服务。相关产品见[智石停车场寻车系统](https://brtbeacon.cn/next/findcar)。
 
-## 停车场导航如何从找车位切换到找车？
+**[打开手机端演示](https://brtmap.com/workspace/users/jianhaoyu-ai/BRTMap/indoor-parking-navigation/index.html)**
 
-**停车时**，根据室内定位和选定设施推荐空车位，按车行路线前往。**返程时**，在[反向寻车页面](src/views/find-car/Index.vue)输入车牌号查询停车记录，或直接输入车位号。选中停车位置后，应用切换到步行路线。
-
-车牌寻车需要停车系统提供车辆与车位的对应关系。只记得车位号时，可以直接查车位。
+输入部分车牌查看 5 个模拟结果，或输入完整车牌查看车辆详情。选择车位后可在地图上将它设为终点。演示使用模拟车辆和地图中的车位，真实车牌查询需接入停车系统。
 
 ## 线上体验
 
 <p align="center">
   <strong>移动端应用</strong><br>
-  <a href="https://brtmap.com/workspace/users/jianhaoyu-ai/indoor-parking-navigation/index.html"><img src="docs/readme/qr/indoor-parking-navigation.png" width="212" alt="停车场导航与反向寻车体验二维码"></a><br>
-  <a href="https://brtmap.com/workspace/users/jianhaoyu-ai/indoor-parking-navigation/index.html">https://brtmap.com/workspace/users/jianhaoyu-ai/indoor-parking-navigation/index.html</a>
+  <a href="https://brtmap.com/workspace/users/jianhaoyu-ai/BRTMap/indoor-parking-navigation/index.html"><img src="docs/readme/qr/indoor-parking-navigation.png" width="212" alt="停车场导航与反向寻车体验二维码"></a><br>
+  <a href="https://brtmap.com/workspace/users/jianhaoyu-ai/BRTMap/indoor-parking-navigation/index.html">https://brtmap.com/workspace/users/jianhaoyu-ai/BRTMap/indoor-parking-navigation/index.html</a>
 </p>
 
-## 源码入口
+**如何对接真实车位？**
 
-| 源码入口 | 阅读重点 |
-| --- | --- |
-| [src/views/empty-parking-nav/](src/views/empty-parking-nav/) | 对比附近空位和按设施选位的页面入口。 |
-| [src/api/modules/parking.js](src/api/modules/parking.js) | 区分车位查询、设施推荐和 `getParkedCars` 车辆查询。 |
-| [src/brtmap/map/empty-parking.js](src/brtmap/map/empty-parking.js) | 查看地图如何刷新推荐结果并检查目标车位状态。 |
-| [src/views/find-car/Index.vue](src/views/find-car/Index.vue) | 跟踪结果选择、停车时长显示及 `navigateToCar`。 |
+将停车系统的车位号与地图 POI 对应起来，按建筑、楼层和车位编号核对终点。也可在[寻车页面](src/views/find-car/Index.vue)直接查询车位号。
 
-## 所需支持
+<a name="setup"></a>
 
-接入自己的场馆时，登录[智石开放平台](https://open.brtmap.com)，在「建筑与地图 → 建筑管理」获取目标建筑的 `buildingID` 和对应的有效 `token`。
+## 接入自己的建筑
 
-| 开发文档 | 接入说明 |
-| --- | --- |
-| [BRTMap · 室内地图](https://help.brtmap.com/docs/js/brtmap/BRTMAP.html) | 加载地图 SDK 的脚本和样式，准备有明确宽高的地图容器，再用 `brtmap.Map` 初始化地图。 |
-| [BRTLoc · 室内定位](https://help.brtmap.com/docs/js/brtloc/BRTLOC.html) | 手机端使用实时定位时，创建 `brtloc.Location`，监听 `location` 获取位置、`compass` 获取朝向。微信小程序、支付宝小程序和原生 App 的 H5 接入方式见文档。 |
+从[智石开放平台](https://open.brtmap.com)的「建筑与地图 → 建筑管理」核对建筑 ID 和地图访问令牌。
 
-空车位推荐需要停车系统提供车位状态。车牌寻车还需要车辆与车位的关联记录。停车场地图应分别支持车行和步行路线。
+使用授权数据包时，在每个应用目录的 `public/local-data/` 放入下列文件。它们不随 Git 仓库分发，仅安装依赖或填写建筑 ID 和令牌无法生成这些文件。
+
+- `project.json` 提供项目、建筑、应用配置和产品接口地址 `productApiOrigin`。
+- `places.json` 提供地图地点、楼层和分类，地点必须与当前建筑匹配。
+- `responses.json` 提供本地接口响应。产品接口和地图 SDK 仍需网络连接。
+
+浏览器可以读取前端配置和静态文件。只使用允许公开给终端的数据，勿写入服务端密钥。
+
+[地图 API](https://help.brtmap.com/docs/js/brtmap/BRTMAP.html) · [室内定位](https://help.brtmap.com/docs/js/brtloc/BRTLOC.html) · [SDK 交互示例](https://help.brtmap.com/online-example-threejs/index.html) · [智石科技官网](https://brtbeacon.cn/)
+
+还没有项目配置？可以先在线体验，或[申请试用配置](#联系方式)。
 
 ## 本地运行
 
@@ -51,24 +51,38 @@ npm run dev
 
 在工程目录执行 `npm run build` 生成 `dist/`，运行 `npm run preview` 预览构建结果。
 
-## 相关应用示例
+安装依赖后使用 Node.js 22 运行测试。寻车测试需要配置获授权的 `public/local-data/places.json`，其中至少要有 5 个带坐标的有效车位。
 
-| 选择示例 | 适合解决的问题 |
+```sh
+node --experimental-vm-modules --test tests/*.test.mjs
+```
+
+## 源码入口
+
+| 源码入口 | 阅读重点 |
 | --- | --- |
-| [商场导航与品牌导购](https://github.com/BRTBeacon/mall-indoor-map) | 按品牌、区域或首字母找店，再导航到门店 |
-| [触摸导引屏](https://github.com/BRTBeacon/indoor-map-kiosk) | 在导引屏上规划路线，扫码后在手机上继续导航 |
+| [src/api/modules/parking.js](src/api/modules/parking.js) | 查看车位查询与实时余位接口。 |
+| [src/views/find-car/demoCars.js](src/views/find-car/demoCars.js) | 查看模拟车牌与地图车位的匹配逻辑。 |
+| [src/views/find-car/Index.vue](src/views/find-car/Index.vue) | 跟踪结果选择、停车时长显示及 `navigateToCar`。 |
 
-## 商务联系方式
+## 联系方式
 
-如需室内地图制作、定位设备选型或项目接入支持，请联系智石科技。
+如需室内地图制作、跨楼层路网配置或现场定位接入，请邮件联系 [cloud@brtbeacon.com](mailto:cloud@brtbeacon.com)，或用微信扫描下方二维码添加好友。添加时请备注 **BRTMap + 项目类型**，例如「BRTMap 展馆导览」。
 
-- **客服热线**　4000-999-023（周一至周五 9:00–18:00，北京时间）
-- **商务邮箱**　[jackray@brtbeacon.com](mailto:jackray@brtbeacon.com)
-- **企业微信**　扫描下方二维码，或访问[智石科技商务咨询页面](https://brtbeacon.cn/next/business)。
+<img src="https://raw.githubusercontent.com/BRTMap/.github/main/profile/codex-clipboard-8cf5e88d-306d-4590-93f9-7828b750b506.png" alt="微信添加好友二维码" width="240" />
 
-<a href="https://brtbeacon.cn/next/business"><img src="docs/readme/wecom.png" width="168" alt="智石科技企业微信客服"></a>
+## 使用与授权
 
-## 合作品牌
+本仓库的原创示例应用源码采用 [Apache License 2.0](LICENSE)。遵守协议即可使用、修改和分发这些代码，包括用于商业项目。再分发时，请按协议第 4 条附上协议副本、标明修改过的文件，并保留适用的声明。署名信息见 [NOTICE](NOTICE)。
+
+开源授权仅涵盖上述源码。使用其他资源时，请分别确认授权范围。
+
+- BRTMap 地图、定位和导航 SDK，以及建筑地图、兴趣点（POI）数据和在线服务，适用各自的授权条款。部署时请使用自己获授权的 API 密钥和访问令牌。
+- BRTMap 和其他品牌的名称、商标及标识归各自权利人所有。使用品牌标识须遵守相应的商标规则。
+- 图片、视频、字体等素材及第三方依赖适用各自的许可条款。
+
+<details>
+<summary>智石科技合作品牌</summary>
 
 <table>
   <tr>
@@ -179,6 +193,4 @@ npm run dev
 
 [智石科技官网 · 合作品牌](https://brtbeacon.cn/next/about#partners)
 
-## 使用与授权
-
-本示例依赖 BRT 服务。复用或分发前，请确认源码、SDK、地图和图片的授权范围。各品牌标识归其权利人所有。
+</details>

@@ -1,13 +1,12 @@
 import { ref } from "vue";
 import { defineStore } from "pinia";
-
-const STORAGE_KEY = "poi-collect-list";
+import { useAppStore } from "./appStore";
 
 const getPoiId = (poi) => poi?.POI_ID || poi?.ID || poi?.poiId || "";
 
-const readRecords = () => {
+const readRecords = (storageKey) => {
   try {
-    const records = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "[]");
+    const records = JSON.parse(window.localStorage.getItem(storageKey) || "[]");
     return Array.isArray(records) ? records : [];
   } catch {
     return [];
@@ -15,10 +14,11 @@ const readRecords = () => {
 };
 
 export const useCollectionStore = defineStore("collection", () => {
-  const records = ref(readRecords());
+  const storageKey = `poi-collect-list:${useAppStore().project.building.id}`;
+  const records = ref(readRecords(storageKey));
 
   const persist = () => {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(records.value));
+    window.localStorage.setItem(storageKey, JSON.stringify(records.value));
   };
 
   const has = (poiOrId) => {

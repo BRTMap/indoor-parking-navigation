@@ -1,44 +1,44 @@
-# Indoor parking navigation, space guidance and car finder.智石科技
+# Indoor parking navigation and car finder with BRTMap
 
-[简体中文](README.md) · English　/　Main repository · [Indoor maps and navigation](https://github.com/BRTBeacon/indoor-map)　·　[Official website](https://brtbeacon.cn/)
+[简体中文](README.md) · [All demos](https://github.com/BRTMap/indoor-map-examples/blob/main/README.en.md#demos) · [Integration](#setup) · [Contact](#contact)
 
-**Find an empty space on arrival and walk back to your car later.** This Vue 3 mobile web app combines indoor parking navigation with a parked car finder. Drivers can look for spaces near their current position or choose a landmark such as a lift.
+This Vue 3 mobile example lets visitors find a parked car by license plate or space number and set its space as the destination on the indoor map.
 
 [智石科技 (BRT)](https://brtbeacon.cn/next/about) develops indoor mapping, positioning and navigation tools. Explore [BRT parking guidance](https://brtbeacon.cn/next/findcar).
 
-## How does the car finder switch from driving to walking?
+**[Open mobile demo](https://brtmap.com/workspace/users/jianhaoyu-ai/BRTMap/indoor-parking-navigation/index.html)**
 
-On arrival, the parking guide uses indoor positioning and the chosen facility to recommend a space and plan a driving route. On return, open the [car finder](src/views/find-car/Index.vue), search by license plate or space number and select the destination to plan a walking route.
-
-License plate lookup requires a parking service that links vehicles to spaces. Visitors who remember their space number can search for it directly.
+Enter part of a plate for five simulated matches, or enter a full plate for vehicle details. Select a parking space and set it as the destination. The demo uses simulated vehicles and mapped spaces. Live plate lookup requires a parking system.
 
 ## Live demo
 
 <p align="center">
   <strong>Mobile web app</strong><br>
-  <a href="https://brtmap.com/workspace/users/jianhaoyu-ai/indoor-parking-navigation/index.html"><img src="docs/readme/qr/indoor-parking-navigation.png" width="212" alt="Scan to open Parking navigation and car finder"></a><br>
-  <a href="https://brtmap.com/workspace/users/jianhaoyu-ai/indoor-parking-navigation/index.html">https://brtmap.com/workspace/users/jianhaoyu-ai/indoor-parking-navigation/index.html</a>
+  <a href="https://brtmap.com/workspace/users/jianhaoyu-ai/BRTMap/indoor-parking-navigation/index.html"><img src="docs/readme/qr/indoor-parking-navigation.png" width="212" alt="Scan to open Parking navigation and car finder"></a><br>
+  <a href="https://brtmap.com/workspace/users/jianhaoyu-ai/BRTMap/indoor-parking-navigation/index.html">https://brtmap.com/workspace/users/jianhaoyu-ai/BRTMap/indoor-parking-navigation/index.html</a>
 </p>
 
-## Source guide
+**How do I connect a parking system?**
 
-| Source | What to look for |
-| --- | --- |
-| [src/views/empty-parking-nav/](src/views/empty-parking-nav/) | Compare nearby-space and facility-based flows. |
-| [src/api/modules/parking.js](src/api/modules/parking.js) | Compare space lookup, facility recommendations and `getParkedCars`. |
-| [src/brtmap/map/empty-parking.js](src/brtmap/map/empty-parking.js) | Inspect how the map refreshes recommendations and checks the target space. |
-| [src/views/find-car/Index.vue](src/views/find-car/Index.vue) | Follow result selection, duration display and `navigateToCar`. |
+Map each parking space number to a POI and verify the destination by building, floor and space. The [car finder](src/views/find-car/Index.vue) also supports direct lookup by space number.
 
-## Integration requirements
+<a name="setup"></a>
 
-To use your own venue, sign in to the [BRT Open Platform](https://open.brtmap.com). Under **建筑与地图 → 建筑管理** (Building Management), find the venue’s `buildingID` and its matching `token`.
+## Use your own venue
 
-| Developer guide | Integration |
-| --- | --- |
-| [BRTMap · Indoor maps](https://help.brtmap.com/docs/js/brtmap/BRTMAP.html) | Load the map SDK script and stylesheet, give the map container a width and height, then initialize `brtmap.Map`. |
-| [BRTLoc · Indoor positioning](https://help.brtmap.com/docs/js/brtloc/BRTLOC.html) | For live mobile positioning, create `brtloc.Location` and listen for `location` and `compass` events to update position and heading. The guide covers H5 integration with WeChat Mini Programs, Alipay Mini Programs and native apps. |
+Verify your building ID and map token in the [BRT Open Platform](https://open.brtmap.com) under 建筑与地图 → 建筑管理.
 
-Space recommendations require occupancy updates from the parking system. Plate lookup also needs records linking vehicles to spaces. The garage map should support separate driving and walking routes.
+Place the authorized files below in `public/local-data/` in each app. Git excludes these files. Installing dependencies and entering a building ID and token alone will not create them.
+
+- `project.json` supplies the project, building, app configuration and product API origin (`productApiOrigin`).
+- `places.json` lists POIs, floors and categories for the same building.
+- `responses.json` supplies local API responses. The product API and map SDK still require network access.
+
+Browser clients can read frontend configuration and static files. Only use data approved for client access. Keep server secrets out of these files.
+
+[Map API](https://help.brtmap.com/docs/js/brtmap/BRTMAP.html) · [Positioning](https://help.brtmap.com/docs/js/brtloc/BRTLOC.html) · [SDK playground](https://help.brtmap.com/online-example-threejs/index.html) · [BrightBeacon](https://brtbeacon.cn/)
+
+If you need a project configuration, try the live demo or [request evaluation access](#contact).
 
 ## Run locally
 
@@ -51,24 +51,38 @@ npm run dev
 
 Run `npm run build` in the app directory to generate `dist/` and `npm run preview` to preview the build.
 
-## Related examples
+Run the tests with Node.js 22 after installing dependencies. The car finder tests require an authorized `public/local-data/places.json` with at least five mapped parking spaces.
 
-| Example | What you can learn |
+```sh
+node --experimental-vm-modules --test tests/*.test.mjs
+```
+
+## Source guide
+
+| Source | What to look for |
 | --- | --- |
-| [Shopping mall navigation](https://github.com/BRTBeacon/mall-indoor-map) | Browse stores by area, category or initial and navigate to a branch |
-| [Touchscreen kiosks](https://github.com/BRTBeacon/indoor-map-kiosk) | Plan a route on a kiosk and continue on a phone |
+| [src/api/modules/parking.js](src/api/modules/parking.js) | Look up spaces and live availability. |
+| [src/views/find-car/demoCars.js](src/views/find-car/demoCars.js) | See how simulated plates are matched to map spaces. |
+| [src/views/find-car/Index.vue](src/views/find-car/Index.vue) | Follow result selection, duration display and `navigateToCar`. |
 
-## Business enquiries
+## Contact
 
-Contact BRT for indoor mapping, positioning hardware or help integrating your venue.
+For indoor mapping, multi-floor routing or on-site positioning, email [cloud@brtbeacon.com](mailto:cloud@brtbeacon.com) or scan the QR code below to add us on WeChat. In your friend request, include **BRTMap + project type**, for example, “BRTMap exhibition guide”.
 
-- **Service hotline**　4000-999-023 (Monday to Friday, 09:00–18:00, China Standard Time)
-- **Business email**　[jackray@brtbeacon.com](mailto:jackray@brtbeacon.com)
-- **WeCom**　Scan the code below or visit the [BRT contact page](https://brtbeacon.cn/next/business).
+<img src="https://raw.githubusercontent.com/BRTMap/.github/main/profile/codex-clipboard-8cf5e88d-306d-4590-93f9-7828b750b506.png" alt="Scan to add us on WeChat" width="240" />
 
-<a href="https://brtbeacon.cn/next/business"><img src="docs/readme/wecom.png" width="168" alt="BRT customer service on WeCom"></a>
+## Usage and licensing
 
-## Partners
+The original sample application code in this repository is licensed under the [Apache License 2.0](LICENSE). You may use, modify and distribute it, including in commercial projects, subject to the license. When redistributing the code, include a copy of the license, mark modified files and retain applicable notices as required by Section 4. See [NOTICE](NOTICE) for attribution.
+
+This license covers only the original sample code. Check the terms for other resources separately.
+
+- The BRTMap mapping, positioning and navigation SDKs, building maps, point of interest (POI) data and online services have separate terms. Use your own authorized API keys and access tokens for deployment.
+- BRTMap and other brand names, trademarks and logos belong to their respective owners. Follow the applicable trademark rules when using them.
+- Assets such as images, videos and fonts, as well as third-party dependencies, are subject to their own licenses.
+
+<details>
+<summary>BrightBeacon partners</summary>
 
 <table>
   <tr>
@@ -179,6 +193,4 @@ Contact BRT for indoor mapping, positioning hardware or help integrating your ve
 
 [Partners on the BRT website](https://brtbeacon.cn/next/about#partners)
 
-## Usage and licensing
-
-This example uses BRT services. Check the permissions for the source code, SDK, maps and images before reuse or redistribution. Brand marks belong to their respective owners.
+</details>

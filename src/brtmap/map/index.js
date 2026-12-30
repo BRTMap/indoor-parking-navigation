@@ -127,14 +127,35 @@ export async function createMap(outdoorOpts, indoorOpts) {
   await loadMapSDK();
   configureMapSDK();
 
-  const { productId, project } = useAppStore();
+  const { productId, project, product } = useAppStore();
   const mapResponse = await getMapConfig(productId);
   if (mapResponse?.code !== 0 || !mapResponse.result) {
     throw new Error(mapResponse?.message || 'Map configuration is unavailable');
   }
   mapSetting = mapResponse.result;
-  outdoorSetting = (await getOutdoorConfig(productId))?.result;
-  const routeWayPoints = (await getRouteWayPoints(productId))?.result;
+  let routeWayPoints;
+  if (product?.detachedBuilding) {
+    // 原产品的初始楼层、室外中心点与中转点不适用于当前建筑。
+    const { initFloorId, floors } = project.building;
+    const initial = floors.find(floor => floor.floorId === initFloorId);
+    mapSetting = {
+      ...mapSetting,
+      initFloorId,
+      initFloorName: initial?.floorName,
+      initFloorNumber: initial?.floorNumber,
+      floorInitZoom: [],
+      businessAreaFloors: [],
+      parkingAreaFloors: [],
+      minMapZoom: undefined,
+      maxMapZoom: undefined,
+      center: undefined,
+      buildings: undefined,
+    };
+    outdoorSetting = null;
+  } else {
+    outdoorSetting = (await getOutdoorConfig(productId))?.result;
+    routeWayPoints = (await getRouteWayPoints(productId))?.result;
+  }
 
   createMapDom();
 

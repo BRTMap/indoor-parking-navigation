@@ -1,14 +1,15 @@
 <template>
   <div class="find-car-page" :class="{ 'keyboard-open': keyboardVisible }">
-    <header class="page-header">
+    <header class="page-header" :inert="view !== 'home'">
       <h1>{{ t({ zh: "车位寻车", en: "Find Car" }) }}</h1>
     </header>
 
-    <main class="page-body">
+    <main class="page-body" :inert="view !== 'home'">
       <section class="overview-band">
         <div>
           <span>{{ t({ zh: "剩余空车位", en: "Empty parking spaces" }) }}</span>
-          <strong>{{ remainingSpaces }}</strong>
+          <strong v-if="remainingSpaces !== null">{{ remainingSpaces }}</strong>
+          <span v-else>{{ t({ zh: "暂无实时数据", en: "Live data unavailable" }) }}</span>
         </div>
         <img :src="findCarIcon" alt="" />
       </section>
@@ -33,8 +34,9 @@
             {{
               queryType === "plate"
                 ? t({ zh: "例：渝A00000", en: "e.g. A00000" })
-                : t({ zh: "例：A001", en: "e.g. A001" })
+                : t({ zh: `例：${spaceExample}`, en: `e.g. ${spaceExample}` })
             }}
+            <span v-if="demoPlate"> · {{ t({ zh: "模拟查询", en: "Demo lookup" }) }}</span>
           </p>
           <div class="code-input" :style="{ '--code-length': inputLength }">
             <button
@@ -62,7 +64,7 @@
           <button
             type="submit"
             class="primary-button"
-            :disabled="!currentValue || searching"
+            :disabled="!canSearch"
           >
             {{
               searching
@@ -97,10 +99,6 @@
           <img :src="mapIcon" alt="" />
           <span>{{ t({ zh: "地图导航", en: "Map Navigation" }) }}</span>
         </button>
-        <button type="button" @click="router.push('/empty-parking-nav')">
-          <img :src="parkingIcon" alt="" />
-          <span>{{ t({ zh: "空车位导航", en: "Empty Parking" }) }}</span>
-        </button>
       </section>
     </main>
 
@@ -133,11 +131,18 @@
               @click="selectResult(item)"
             >
               <span class="result-icon">
-                <img :src="item.imgUrl || findCarIcon" alt="" />
+                <img
+                  :class="{ 'result-photo': demoPlate || item.imgUrl }"
+                  :src="demoPlate ? parkingPreview : item.imgUrl || findCarIcon"
+                  alt=""
+                />
               </span>
               <span class="result-content">
                 <strong>{{ getResultName(item) }}</strong>
-                <small>{{ getResultLocation(item) }}</small>
+                <small>
+                  <span>{{ getParkName(item) }}</span>
+                  <span>{{ getSpaceLocation(item) }}</span>
+                </small>
               </span>
             </button>
           </li>
@@ -161,8 +166,8 @@
         <h1>{{ t({ zh: "车辆详情", en: "Vehicle Details" }) }}</h1>
       </header>
       <main class="detail-body">
-        <div class="vehicle-visual">
-          <img :src="selectedCar.imgUrl || findCarIcon" alt="" />
+        <div class="vehicle-visual" :class="{ 'has-photo': demoPlate || selectedCar.imgUrl }">
+          <img :src="demoPlate ? parkingPreview : selectedCar.imgUrl || findCarIcon" alt="" />
           <span>{{
             selectedCar.plateNo || t({ zh: "已找到车辆", en: "Vehicle found" })
           }}</span>
@@ -222,24 +227,28 @@ import { computed, onActivated, ref } from "vue";
 import { storeToRefs } from "pinia";
 import { useRouter } from "vue-router";
 import i18n from "@/i18n";
-import { getParkedCars, getParkingSpaces } from "@/api";
+import { getParkedCars, getParkingSpaces, getMapParkingSpaces } from "@/api";
 import { useAppStore, useFindCarStore } from "@/pinia";
 import CustomKeyboard from "@/components/custom-keyboard/Index.vue";
 import findCarIcon from "@/assets/home/menu-05.png";
 import mapIcon from "@/assets/home/menu-02.png";
-import parkingIcon from "@/assets/home/menu-06.png";
+import parkingPreview from "@/assets/home/parking-preview.png";
+import { createDemoCarSearch } from "./demoCars";
 
 const router = useRouter();
 const appStore = useAppStore();
 const findCarStore = useFindCarStore();
 const { history } = storeToRefs(findCarStore);
 
+const spaceExample = appStore.project.building.spaceExample;
 const queryTabs = [
   { key: "plate", label: { zh: "车牌号", en: "Plate Number" } },
   { key: "space", label: { zh: "查找车位", en: "Parking Space" } },
 ];
 
 const queryType = ref("plate");
+const demoPlate = computed(() => queryType.value === "plate" && appStore.product?.detachedBuilding);
+const searchDemoCars = createDemoCarSearch();
 const plateValue = ref("渝");
 const spaceValue = ref("");
 const keyboardVisible = ref(false);
@@ -265,6 +274,7 @@ const currentValue = computed({
   },
 });
 const currentHistory = computed(() => history.value[queryType.value] || []);
+const canSearch = computed(() => !searching.value && (demoPlate.value || !!currentValue.value.trim()));
 const queryButtonText = computed(() =>
   queryType.value === "plate"
     ? t({ zh: "查找爱车", en: "Find My Car" })
@@ -359,12 +369,12 @@ const normalizeSpace = (item = {}) => ({
 
 const search = async () => {
   const keyword = currentValue.value.trim();
-  if (!keyword || searching.value) return;
+  if (!canSearch.value) return;
   closeKeyboard();
   const productId = getFindCarProductId();
-  if (!productId) {
+  if (!productId && queryType.value === "plate" && !demoPlate.value) {
     showMessage(
-      t({ zh: "未找到寻车产品配置", en: "Find-car product is unavailable" }),
+      t({ zh: "当前停车场暂不支持车牌查询，请输入车位号", en: "Plate lookup is unavailable. Please enter a space number." }),
     );
     return;
   }
@@ -372,13 +382,16 @@ const search = async () => {
   searching.value = true;
   try {
     let items = [];
-    if (queryType.value === "plate") {
+    if (demoPlate.value) {
+      const spaces = await getMapParkingSpaces(appStore.projectId, "");
+      items = searchDemoCars(keyword, spaces);
+    } else if (queryType.value === "plate") {
       const response = await getParkedCars(productId, keyword);
       const source = response?.result;
       items = source ? (Array.isArray(source) ? source : [source]) : [];
     } else {
-      const response = await getParkingSpaces(productId);
-      items = (response?.result || [])
+      const spaces = await getMapParkingSpaces(appStore.projectId, keyword);
+      items = spaces
         .filter((item) =>
           String(item.spaceNo || "")
             .toUpperCase()
@@ -389,12 +402,15 @@ const search = async () => {
 
     if (!items.length) {
       results.value = [];
+      view.value = "results";
       return;
     }
 
     findCarStore.addHistory(queryType.value, keyword);
     results.value = items;
-    if (queryType.value === "plate" && items.length === 1) {
+    if (demoPlate.value && keyword.length < 7) {
+      view.value = "results";
+    } else if (queryType.value === "plate" && items.length === 1) {
       openDetail(items[0], false);
     } else if (queryType.value === "space" && items.length === 1) {
       navigateToCar(items[0]);
@@ -426,16 +442,13 @@ const getResultKey = (item = {}) =>
     .join("-");
 const getResultName = (item = {}) =>
   item.plateNo || item.spaceNo || normalizePoi(item).NAME || "--";
-const getResultLocation = (item = {}) => {
-  const poi = normalizePoi(item);
-  const parkName =
-    i18n.global.locale === "en"
-      ? item.parkNameEn || appStore.project?.nameEn
-      : item.parkName || appStore.project?.name;
-  return [parkName, item.floorName || poi.FLOOR_NAME, item.spaceNo]
-    .filter(Boolean)
-    .join(" · ");
-};
+const getParkName = (item) => i18n.global.locale === "en"
+  ? item.parkNameEn || appStore.project?.nameEn
+  : item.parkName || appStore.project?.building?.name;
+const getSpaceLocation = (item) =>
+  [item.floorName || normalizePoi(item).FLOOR_NAME, item.spaceNo].filter(Boolean).join(" · ");
+const getResultLocation = (item) =>
+  [getParkName(item), getSpaceLocation(item)].filter(Boolean).join(" · ");
 
 const openDetail = (item, fromResults) => {
   selectedCar.value = item;
@@ -444,7 +457,7 @@ const openDetail = (item, fromResults) => {
 };
 
 const selectResult = (item) => {
-  if (queryType.value === "plate") openDetail(item, true);
+  if (queryType.value === "plate" && !demoPlate.value) openDetail(item, true);
   else navigateToCar(item);
 };
 
@@ -505,7 +518,7 @@ const navigateToCar = (item) => {
 
 const loadOverview = async () => {
   const productId = getFindCarProductId();
-  if (!productId) return;
+  if (!productId) { remainingSpaces.value = null; return; }
   try {
     const response = await getParkingSpaces(productId);
     const spaces = response?.result || [];
@@ -774,12 +787,10 @@ onActivated(() => {
 }
 
 .quick-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
   margin-top: 12px;
 
   button {
+    width: 100%;
     height: 66px;
     display: flex;
     align-items: center;
@@ -841,6 +852,7 @@ onActivated(() => {
 
 .result-icon {
   height: 88px;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -850,6 +862,13 @@ onActivated(() => {
     width: 64px;
     height: 64px;
     object-fit: contain;
+  }
+
+  .result-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
   }
 }
 
@@ -873,9 +892,18 @@ onActivated(() => {
   }
 
   small {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
     color: #777777;
     font-size: 12px;
     line-height: 17px;
+
+    span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    span:last-child { flex: none; }
   }
 }
 
@@ -897,6 +925,28 @@ onActivated(() => {
     width: 92px;
     height: 92px;
     object-fit: contain;
+  }
+
+  &.has-photo {
+    position: relative;
+    overflow: hidden;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    span {
+      position: absolute;
+      inset: auto 0 0;
+      padding: 32px 12px 16px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
+      color: #fff;
+      font-weight: 600;
+      text-align: center;
+    }
   }
 }
 

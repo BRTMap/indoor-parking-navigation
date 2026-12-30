@@ -1,4 +1,13 @@
 import request from "@/api/request";
+import { searchMapPois } from "./map";
+
+// 车位编号来自地图，不能用它推断实时占用状态。
+export async function getMapParkingSpaces(projectId, keyword) {
+  const response = await searchMapPois(projectId, {
+    key: keyword, category3Ids: ["110601", "110602", "110604", "110606"], pageNo: 0, pageSize: 1000,
+  });
+  return response.result.content.map(poi => ({ spaceNo: poi.NAME, poi }));
+}
 
 export function getParkingSpaces(productId = "") {
   if (!productId) return Promise.resolve(null);

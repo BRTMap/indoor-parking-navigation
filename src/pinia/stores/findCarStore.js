@@ -15,7 +15,8 @@ const readHistory = (historyKey) => {
 };
 
 export const useFindCarStore = defineStore("find-car", () => {
-  const historyKey = `find-car-search-history:${useAppStore().projectId}`;
+  const app = useAppStore();
+  const historyKey = `find-car-search-history:${app.projectId}:${app.project.building.id}`;
   const history = ref(readHistory(historyKey));
 
   const persist = () => {

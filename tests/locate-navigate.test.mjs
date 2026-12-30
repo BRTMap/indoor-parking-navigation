@@ -103,7 +103,7 @@ test('online camera values win, including zero; simulation retains configured en
   const camera = navOptions.getOnlineNavigationCamera({ initZoom: 0, initPitch: 0 }, { zoom: 20, pitch: 30 }, {});
   assert.deepEqual(camera, { zoom: 0, pitch: 0 });
   const navigation = { earlyDistance: 3, simulate() { this.started = true; } };
-  navOptions.startOnlineNavigation(navigation, { simulateInertanceSpeed: 3 }, true, 'walk');
+  navOptions.startSimulation(navigation, { simulateInertanceSpeed: 3 });
   assert.equal(navigation.inertanceSpeed, 3); assert.equal(navigation.earlyDistance, 3);
   assert.equal(navigation.started, true);
   const settings = navOptions.getOnlineNavigationOptions({ voiceStatus: false, earlyDistance: 0 });
@@ -145,7 +145,16 @@ test('snapshot loading stays local and does not fall back to a remote project', 
   map.configureMapSDK();
 });
 
-test('walk/drive availability drives actual route-planning header and footer rendering', async () => {
+test('the navigation SDK only receives the simulation mode', () => {
+  const modes = [];
+  const navigation = { startNavi(mode) { modes.push(mode); } };
+  for (const settings of [payload.walk, payload.drive, undefined]) {
+    navOptions.startSimulation(navigation, settings);
+  }
+  assert.deepEqual(modes, [3, 3, 3]);
+});
+
+test('route types affect planning but the only navigation action is simulation', async () => {
   const server = await createServer({ configFile: false, plugins: [vuePlugin()], optimizeDeps: { noDiscovery: true, include: [] }, server: { middlewareMode: true, hmr: false }, logLevel: 'error' });
   try {
     const Header = (await server.ssrLoadModule('/src/components/map-route-planning/modules/HeaderModule.vue')).default;
@@ -158,13 +167,11 @@ test('walk/drive availability drives actual route-planning header and footer ren
       assert.equal(header.includes('步行'), availableModes.length > 1 && availableModes.includes('walk'));
       assert.equal(header.includes('车行'), availableModes.length > 1 && availableModes.includes('drive'));
       const footer = await renderToString(vue.createSSRApp(Footer, {
-        footerVisible: true, planning: false, startPoi: {}, endPoi: {}, routeStatus: 2, routeMode,
-        navigationEnabled: navOptions.hasNavigationMode(config, routeMode), routeOptions: [], t,
+        footerVisible: true, planning: false, startPoi: {}, endPoi: {}, routeStatus: 2, routeOptions: [], t,
       }));
       assert.ok(footer.includes('模拟导航'));
-      assert.equal(footer.includes('步行导航'), routeMode === 'walk' && availableModes.includes('walk'));
-      assert.equal(footer.includes('车行导航'), routeMode === 'drive' && availableModes.includes('drive'));
-      assert.equal(footer.includes('AR导航'), routeMode === 'walk' && availableModes.includes('walk'));
+      assert.equal(footer.match(/<button\b/g)?.length, 1);
+      assert.doesNotMatch(footer, /步行导航|车行导航|AR导航/);
     }
   } finally { await server.close(); }
 });

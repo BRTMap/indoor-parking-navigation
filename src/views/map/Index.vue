@@ -1,5 +1,5 @@
 <template>
-  <div :class="['map-page', { 'ar-navigating': arNavigating, 'bottom-search': bottomSearch }]" :inert="Boolean(recommendation)">
+  <div :class="['map-page', { 'bottom-search': bottomSearch }]" :inert="Boolean(recommendation)">
     <div ref="mapRef" class="map-container"></div>
     <PageError v-if="poiError">{{ poiError }}</PageError>
     <p v-if="mapStatusLoading" class="map-sync-status" role="status">{{ i18n.global.t("home.loading") }}</p>
@@ -100,7 +100,6 @@ const searchRef = ref(null);
 const locateButtonRef = ref(null);
 const routePlanningVisible = ref(false);
 const navigating = ref(false);
-const arNavigating = ref(false);
 const navigationEnded = ref(false);
 const searching = ref(false);
 const syncLoading = ref(false);
@@ -174,22 +173,19 @@ const hideRoutePlanning = () => {
   routePlanningVisible.value = false;
   showSearch();
 };
-const showNavi = (event) => {
+const showNavi = () => {
   navigating.value = true;
-  arNavigating.value = event?.detail?.type === "ar";
   searchRef.value?.bodyHide();
   nextTick(() => mapReady((map) => map?.resize?.()));
 };
 const hideNavi = () => {
   parkingTarget.value = null;
   navigating.value = false;
-  arNavigating.value = false;
   nextTick(() => mapReady((map) => map?.resize?.()));
 };
 const resetAfterNavigation = () => {
   routePlanningVisible.value = false;
   navigating.value = false;
-  arNavigating.value = false;
   navigationEnded.value = false;
   searching.value = false;
   searchRef.value?.reset();
@@ -197,7 +193,8 @@ const resetAfterNavigation = () => {
 const getStoredPoi = (key) => {
   if (!key) return null;
   try {
-    return JSON.parse(sessionStorage.getItem(key) || "null");
+    const poi = JSON.parse(sessionStorage.getItem(key) || "null");
+    return poi?.BUILDING_ID === appStore.project.building.id ? poi : null;
   } catch {
     return null;
   }
@@ -253,8 +250,7 @@ const resolveCoordinateStart = ({ x, y, floor, name, nameEn }) => {
     BUILDING_ID: appStore.project?.building?.id || appStore.product?.buildingId,
   };
 };
-const handlePoiQuery = async (query = route.query) => {
-  if (route.path !== "/map") return;
+const parsePoiQuery = (query) => {
   const planning = String(query.type) === "2";
   const legacyRoute = planning && Boolean(query.endpoiid);
   const coordinateRoute =
@@ -266,6 +262,18 @@ const handlePoiQuery = async (query = route.query) => {
     : legacyRoute
       ? query.endpoiid
       : query.poiid || query.poiId;
+  return { planning, legacyRoute, coordinateRoute, syncedRoute, poiId };
+};
+const resolveTargetPoi = async (query, poiId) => {
+  if (!poiId) return null;
+  return (
+    getStoredPoi(query.parkingPoiKey) ||
+    resolvePoiFromQuery(poiId, query.buildingId)
+  );
+};
+const handlePoiQuery = async (query, targetPoi) => {
+  if (route.path !== "/map") return;
+  const { planning, legacyRoute, coordinateRoute, syncedRoute, poiId } = parsePoiQuery(query);
   if (!poiId) {
     clearPoiError();
     poiQueryRequest += 1;
@@ -296,8 +304,7 @@ const handlePoiQuery = async (query = route.query) => {
   const isCurrent = () => request === poiQueryRequest && route.path === "/map";
   try {
     const [poi, startPoi] = await Promise.all([
-      getStoredPoi(query.parkingPoiKey) ||
-        resolvePoiFromQuery(poiId, query.buildingId),
+      targetPoi ?? resolveTargetPoi(query, poiId),
       coordinateRoute
         ? resolveCoordinateStart(query)
         : legacyRoute &&
@@ -311,7 +318,11 @@ const handlePoiQuery = async (query = route.query) => {
     if (!isCurrent()) return;
     locateButtonRef.value?.stopFollowing();
     if (planning) {
-      const focused = await focusPoiOnMap(poi, { buildingID: query.buildingId, isCurrent });
+      const focused = await focusPoiOnMap(poi, {
+        buildingID: query.buildingId,
+        minZoom: query.parkingPoiKey ? 19 : undefined,
+        isCurrent,
+      });
       if (!isCurrent()) return;
       components.show("map-route-planning", {
         fitInitialRoute: !focused,
@@ -345,7 +356,6 @@ const showNavigationEnded = () => {
   parkingTarget.value = null;
   routePlanningVisible.value = false;
   navigating.value = false;
-  arNavigating.value = false;
   navigationEnded.value = true;
   searching.value = false;
   searchRef.value?.bodyHide();
@@ -362,8 +372,15 @@ onMounted(async () => {
   window.addEventListener("map-navi.ended", showNavigationEnded);
   window.addEventListener("map-navi-ended.close", resetAfterNavigation);
   try {
-    // create map
-    const { $dom, $map } = await createMap();
+    // 初次加载时建筑还未显示，直接用寻车终点楼层初始化地图。
+    // SDK 首次加载时可能用默认楼层覆盖 setFloor，初始化和展示共用同一次 POI 查询。
+    const query = route.query;
+    const targetPoi = resolveTargetPoi(query, parsePoiQuery(query).poiId);
+    void handlePoiQuery(query, targetPoi);
+    const poi = await targetPoi.catch(() => null);
+    if (!mapRef.value) return;
+    const floorID = poi?.FLOOR_ID ?? poi?.floorID ?? poi?.floorId;
+    const { $dom, $map } = await createMap({}, floorID ? { floorID } : {});
     await nextTick();
     mapRef.value?.appendChild($dom);
     $map?.resize();
@@ -400,7 +417,7 @@ onDeactivated(() => {
   parkingTarget.value = null;
   navigationEnded.value = false;
   poiQueryRequest += 1;
-  if (syncLoading.value) handledPoiQueryKey = "";
+  handledPoiQueryKey = "";
   syncLoading.value = false;
   components.hide([
     "map-poi-detail",
@@ -412,7 +429,6 @@ onDeactivated(() => {
   searchRef.value?.bodyHide();
   routePlanningVisible.value = false;
   navigating.value = false;
-  arNavigating.value = false;
   searching.value = false;
 });
 
@@ -463,18 +479,6 @@ onUnmounted(() => {
   text-align: center;
 }
 
-.map-page.ar-navigating .map-container {
-  position: absolute;
-  left: -16%;
-  bottom: 0;
-  width: 132%;
-  height: 31%;
-  overflow: hidden;
-  background: #f5f7fb;
-  -webkit-clip-path: ellipse(60% 100% at 50% 100%);
-  clip-path: ellipse(60% 100% at 50% 100%);
-  z-index: 10002;
-}
 </style>
 
 <style>

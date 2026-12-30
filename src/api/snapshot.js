@@ -21,6 +21,7 @@ export async function getProject() {
 
 const normalize = value => String(value ?? '').trim().toLowerCase();
 function matches(item, query) {
+  if (query.category3Ids?.length && !query.category3Ids.includes(item.CATEGORY_ID)) return false;
   if (query.floor && ![item.FLOOR_NAME, item.FLOOR_NUMBER, item.FLOOR_ID].some(f => String(f) === String(query.floor))) return false;
   if (query.regionId && String(item.REGION_ID) !== String(query.regionId)) return false;
   if (query.topRegionName && item.REGION_NAME !== query.topRegionName) return false;
@@ -30,10 +31,18 @@ function matches(item, query) {
 }
 
 async function search(path, query) {
-  const data = await read('places');
+  const [{ result: { building, id } }, data] = await Promise.all([read('project'), read('places')]);
+  if (data.all.some(p => p.BUILDING_ID !== building.id)) throw missing(path);
   const hot = !path.endsWith('pois:search');
-  const key = String(query.uniqueKey ?? '') + ':' + (query.categoryId || '');
-  let list = hot ? data[key] : data.all;
+  let list = data.all;
+  if (hot) {
+    const filters = (await read('responses'))[`/map-poi/${id}/${building.id}/public/hot/selected/${query.uniqueKey}`];
+    if (!filters) throw missing(path);
+    const categories = filters.result.RECOMMENDS
+      .filter(item => !query.categoryId || String(item.ID) === String(query.categoryId))
+      .map(item => item.CATEGORY_ID);
+    list = list.filter(p => categories.includes(p.CATEGORY_ID));
+  }
   if (!hot && query.sort && data.sorted) list = data.sorted;
   if (query.groupV2Ids?.length) {
     const ids = new Set(query.groupV2Ids.flatMap(id => (data['home:' + id] || []).map(p => p.POI_ID)));
@@ -43,7 +52,6 @@ async function search(path, query) {
     const ids = new Set(data['letter:' + query.pinyinInitials].map(p => p.POI_ID));
     list = list.filter(p => ids.has(p.POI_ID));
   }
-  if (!list) throw missing(path + ' ' + key);
   const rows = list.filter(p => matches(p, query));
   const size = Math.max(1, Number(query.pageSize) || 20);
   const page = Number(query.pageNo) || (hot ? 1 : 0);
@@ -66,6 +74,10 @@ async function resolve(config) {
   for (const [key, value] of Object.entries(config.params || {})) {
     if (value != null) url.searchParams.set(key, value);
   }
+  const { result: project } = await read('project');
+  if (path.startsWith('/map-poi/') && !path.startsWith(`/map-poi/${project.id}/${project.building.id}/`)) {
+    throw missing(path);
+  }
   const data = await read('responses');
   const exact = data[path + url.search];
   if (exact !== undefined) return exact;
@@ -75,7 +87,7 @@ async function resolve(config) {
   }
   if (path.includes('/search/poi/')) {
     const id = decodeURIComponent(path.split('/').pop());
-    const result = (await read('places')).all?.find(p => String(p.POI_ID) === id);
+    const result = (await read('places')).all?.find(p => p.BUILDING_ID === project.building.id && String(p.POI_ID) === id);
     return { code: 0, result: result ?? null };
   }
   if (path.includes('/resource/editor/')) throw Object.assign(new Error('本地快照未包含该可选地图资源'), { code: 'NO_LOCAL_RESOURCE' });
